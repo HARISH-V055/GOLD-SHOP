@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { formatPhoneNumber } from '../utils/formHelpers'
 
 const Register = () => {
   const navigate = useNavigate()
@@ -145,10 +146,21 @@ const Register = () => {
                 name="phone"
                 type="tel"
                 value={formData.phone}
-                onChange={handleChange}
+                onChange={(e) => {
+                  const formatted = formatPhoneNumber(e.target.value)
+                  setFormData(prev => ({
+                    ...prev,
+                    phone: formatted
+                  }))
+                }}
+                autoComplete="tel"
+                inputMode="numeric"
+                pattern="[0-9]{10}"
+                maxLength="10"
                 className="input-field"
-                placeholder="Enter your phone number"
+                placeholder="10-digit mobile number"
               />
+              <p className="text-xs text-gray-500 mt-1">Enter 10-digit mobile number</p>
             </div>
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">

@@ -32,11 +32,10 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-3xl font-serif font-bold mb-8">Admin Dashboard</h1>
+    <div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-gray-600 text-sm font-medium mb-2">Total Products</h3>
           <p className="text-3xl font-bold text-gold-600">{stats?.totalProducts || 0}</p>
@@ -55,20 +54,24 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <Link to="/admin/products" className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-          <h3 className="text-lg font-semibold mb-2">Manage Products</h3>
-          <p className="text-gray-600 text-sm">Add, edit, or remove products</p>
-        </Link>
-        <Link to="/admin/orders" className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-          <h3 className="text-lg font-semibold mb-2">View Orders</h3>
-          <p className="text-gray-600 text-sm">Manage and track all orders</p>
-        </Link>
-        <Link to="/admin/gold-rates" className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-          <h3 className="text-lg font-semibold mb-2">Update Gold Rates</h3>
-          <p className="text-gray-600 text-sm">Set current gold prices</p>
-        </Link>
+      {/* Additional Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h3 className="text-gray-600 text-sm font-medium mb-2">Total Customers</h3>
+          <p className="text-3xl font-bold text-gold-600">{stats?.totalUsers || 0}</p>
+        </div>
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h3 className="text-gray-600 text-sm font-medium mb-2">Average Order Value</h3>
+          <p className="text-3xl font-bold text-gold-600">
+            ₹{stats?.totalOrders > 0 ? Math.round((stats?.totalRevenue / stats?.totalOrders) * 100) / 100 : 0}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h3 className="text-gray-600 text-sm font-medium mb-2">Completion Rate</h3>
+          <p className="text-3xl font-bold text-gold-600">
+            {stats?.totalOrders > 0 ? Math.round(((stats?.totalOrders - stats?.pendingOrders) / stats?.totalOrders) * 100) : 0}%
+          </p>
+        </div>
       </div>
 
       {/* Recent Orders */}

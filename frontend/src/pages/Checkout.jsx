@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
 import toast from 'react-hot-toast'
+import { formatPhoneNumber, formatPinCode, validateIndianPhone, validateIndianPin } from '../utils/formHelpers'
 
 const Checkout = () => {
   const navigate = useNavigate()
@@ -83,7 +84,10 @@ const Checkout = () => {
                 value={shippingAddress.name}
                 onChange={handleInputChange}
                 required
+                autoComplete="name"
+                autoCapitalize="words"
                 className="input-field"
+                placeholder="Enter your full name"
               />
             </div>
 
@@ -93,10 +97,22 @@ const Checkout = () => {
                 type="tel"
                 name="phone"
                 value={shippingAddress.phone}
-                onChange={handleInputChange}
+                onChange={(e) => {
+                  const formatted = formatPhoneNumber(e.target.value)
+                  setShippingAddress(prev => ({
+                    ...prev,
+                    phone: formatted
+                  }))
+                }}
                 required
+                autoComplete="tel"
+                inputMode="numeric"
+                pattern="[0-9]{10}"
+                maxLength="10"
                 className="input-field"
+                placeholder="10-digit mobile number"
               />
+              <p className="text-xs text-gray-500 mt-1">Enter 10-digit mobile number</p>
             </div>
 
             <div>
@@ -107,11 +123,13 @@ const Checkout = () => {
                 value={shippingAddress.street}
                 onChange={handleInputChange}
                 required
+                autoComplete="street-address"
                 className="input-field"
+                placeholder="House/Flat No., Building, Street"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-2">City *</label>
                 <input
@@ -120,7 +138,10 @@ const Checkout = () => {
                   value={shippingAddress.city}
                   onChange={handleInputChange}
                   required
+                  autoComplete="address-level2"
+                  autoCapitalize="words"
                   className="input-field"
+                  placeholder="City"
                 />
               </div>
               <div>
@@ -131,7 +152,10 @@ const Checkout = () => {
                   value={shippingAddress.state}
                   onChange={handleInputChange}
                   required
+                  autoComplete="address-level1"
+                  autoCapitalize="words"
                   className="input-field"
+                  placeholder="State"
                 />
               </div>
             </div>
@@ -142,10 +166,22 @@ const Checkout = () => {
                 type="text"
                 name="zipCode"
                 value={shippingAddress.zipCode}
-                onChange={handleInputChange}
+                onChange={(e) => {
+                  const formatted = formatPinCode(e.target.value)
+                  setShippingAddress(prev => ({
+                    ...prev,
+                    zipCode: formatted
+                  }))
+                }}
                 required
+                autoComplete="postal-code"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength="6"
                 className="input-field"
+                placeholder="6-digit PIN code"
               />
+              <p className="text-xs text-gray-500 mt-1">Enter 6-digit PIN code</p>
             </div>
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">

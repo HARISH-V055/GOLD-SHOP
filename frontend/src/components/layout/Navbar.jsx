@@ -49,7 +49,10 @@ const Navbar = () => {
           })
         }
       } catch (error) {
-        console.error('Error fetching gold rates:', error)
+        // Don't log 429 errors (rate limiting) - just use defaults
+        if (error.response?.status !== 429) {
+          console.error('Error fetching gold rates:', error)
+        }
         // Set default rates on error
         setGoldRates({
           '22K': 6500,
@@ -60,8 +63,8 @@ const Navbar = () => {
       }
     }
     fetchGoldRates()
-    // Refresh rates every 5 minutes
-    const interval = setInterval(fetchGoldRates, 5 * 60 * 1000)
+    // Refresh rates every 10 minutes (reduced from 5 to avoid rate limiting)
+    const interval = setInterval(fetchGoldRates, 10 * 60 * 1000)
     return () => clearInterval(interval)
   }, [])
 
@@ -122,6 +125,19 @@ const Navbar = () => {
               {/* Login/Sign Up or Profile */}
               {isAuthenticated ? (
                 <>
+                  {/* Admin Panel Link - Only for Admin/Staff */}
+                  {isAdmin && (
+                    <Link 
+                      to="/admin/dashboard" 
+                      className="hidden lg:flex items-center justify-center bg-gold-500 hover:bg-gold-600 text-white px-4 py-2 rounded-full transition-colors"
+                      title="Admin Panel"
+                    >
+                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                      <span className="text-sm font-semibold">Admin</span>
+                    </Link>
+                  )}
                   <Link to="/profile" className="hidden lg:flex items-center justify-center bg-[#7f1d4a] hover:bg-[#9d2a5f] text-white px-4 py-2 rounded-full transition-colors">
                     <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />

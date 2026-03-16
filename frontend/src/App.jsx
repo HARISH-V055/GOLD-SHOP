@@ -2,8 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
-import Navbar from './components/layout/Navbar'
-import Footer from './components/layout/Footer'
+import PublicLayout from './components/PublicLayout'
 import Home from './pages/Home'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
@@ -20,6 +19,8 @@ import AdminDashboard from './pages/admin/Dashboard'
 import AdminProducts from './pages/admin/Products'
 import AdminOrders from './pages/admin/Orders'
 import AdminGoldRates from './pages/admin/GoldRates'
+import AdminUsers from './pages/admin/Users'
+import AdminLayout from './components/layout/AdminLayout'
 import GoldRate from './pages/GoldRate'
 import PrivateRoute from './components/PrivateRoute'
 import AdminRoute from './components/AdminRoute'
@@ -29,62 +30,119 @@ function App() {
     <AuthProvider>
       <CartProvider>
         <Router>
-          <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-grow">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/products" element={<Products />} />
-                <Route path="/products/:id" element={<ProductDetail />} />
-                <Route path="/gift-cards" element={<GiftCards />} />
-                <Route path="/categories" element={<Categories />} />
-                <Route path="/collections" element={<Collections />} />
-                <Route path="/gold-rate" element={<GoldRate />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                
-                <Route path="/checkout" element={
-                  <PrivateRoute>
-                    <Checkout />
-                  </PrivateRoute>
-                } />
-                <Route path="/profile" element={
-                  <PrivateRoute>
-                    <Profile />
-                  </PrivateRoute>
-                } />
-                <Route path="/orders" element={
-                  <PrivateRoute>
-                    <Orders />
-                  </PrivateRoute>
-                } />
-                
-                <Route path="/admin/dashboard" element={
-                  <AdminRoute>
-                    <AdminDashboard />
-                  </AdminRoute>
-                } />
-                <Route path="/admin/products" element={
-                  <AdminRoute>
-                    <AdminProducts />
-                  </AdminRoute>
-                } />
-                <Route path="/admin/orders" element={
-                  <AdminRoute>
-                    <AdminOrders />
-                  </AdminRoute>
-                } />
-                <Route path="/admin/gold-rates" element={
-                  <AdminRoute>
-                    <AdminGoldRates />
-                  </AdminRoute>
-                } />
-              </Routes>
-            </main>
-            <Footer />
-            <Toaster position="top-right" />
-          </div>
+          <Routes>
+            {/* Public Routes with Navbar & Footer */}
+            <Route path="/" element={
+              <PublicLayout>
+                <Home />
+              </PublicLayout>
+            } />
+            <Route path="/products" element={
+              <PublicLayout>
+                <Products />
+              </PublicLayout>
+            } />
+            <Route path="/products/:id" element={
+              <PublicLayout>
+                <ProductDetail />
+              </PublicLayout>
+            } />
+            <Route path="/gift-cards" element={
+              <PublicLayout>
+                <GiftCards />
+              </PublicLayout>
+            } />
+            <Route path="/categories" element={
+              <PublicLayout>
+                <Categories />
+              </PublicLayout>
+            } />
+            <Route path="/collections" element={
+              <PublicLayout>
+                <Collections />
+              </PublicLayout>
+            } />
+            <Route path="/gold-rate" element={
+              <PublicLayout>
+                <GoldRate />
+              </PublicLayout>
+            } />
+            <Route path="/cart" element={
+              <PublicLayout>
+                <Cart />
+              </PublicLayout>
+            } />
+            <Route path="/login" element={
+              <PublicLayout>
+                <Login />
+              </PublicLayout>
+            } />
+            <Route path="/register" element={
+              <PublicLayout>
+                <Register />
+              </PublicLayout>
+            } />
+            
+            <Route path="/checkout" element={
+              <PublicLayout>
+                <PrivateRoute>
+                  <Checkout />
+                </PrivateRoute>
+              </PublicLayout>
+            } />
+            <Route path="/profile" element={
+              <PublicLayout>
+                <PrivateRoute>
+                  <Profile />
+                </PrivateRoute>
+              </PublicLayout>
+            } />
+            <Route path="/orders" element={
+              <PublicLayout>
+                <PrivateRoute>
+                  <Orders />
+                </PrivateRoute>
+              </PublicLayout>
+            } />
+            
+            {/* Admin Routes with AdminLayout (no Navbar/Footer) */}
+            <Route path="/admin/dashboard" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <AdminDashboard />
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/products" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <AdminProducts />
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/orders" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <AdminOrders />
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/users" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <AdminUsers />
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/gold-rates" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <AdminGoldRates />
+                </AdminLayout>
+              </AdminRoute>
+            } />
+          </Routes>
+          <Toaster position="top-right" />
         </Router>
       </CartProvider>
     </AuthProvider>
@@ -92,4 +150,3 @@ function App() {
 }
 
 export default App
-

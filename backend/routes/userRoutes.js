@@ -43,6 +43,7 @@ router.post('/register', [
     }
 
     // Create user
+    console.log('Creating user with data:', { name, email, phone, role: 'customer' });
     const user = await User.create({
       name,
       email,
@@ -50,6 +51,7 @@ router.post('/register', [
       phone,
       role: 'customer'
     });
+    console.log('User created successfully:', { id: user._id, email: user.email, name: user.name });
 
     const token = generateToken(user._id);
 
@@ -64,6 +66,22 @@ router.post('/register', [
       }
     });
   } catch (error) {
+    console.error('Registration error:', error);
+    // If it's a MongoDB duplicate key error
+    if (error.code === 11000) {
+      const field = Object.keys(error.keyPattern)[0];
+      return res.status(400).json({ 
+        message: `${field} already exists`,
+        error: error.message 
+      });
+    }
+    // If it's a validation error
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ 
+        message: Object.values(error.errors).map(e => e.message).join(', '),
+        error: error.message 
+      });
+    }
     next(error);
   }
 });

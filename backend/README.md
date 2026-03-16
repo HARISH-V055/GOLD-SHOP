@@ -15,6 +15,13 @@ JWT_SECRET=your_super_secret_jwt_key_change_in_production
 JWT_EXPIRE=7d
 NODE_ENV=development
 GOOGLE_CLIENT_ID=your_google_client_id_here
+
+# Gold Rate API Keys (Optional - system works without them using free APIs)
+# Get free API keys from:
+# - Metals API: https://metals-api.com/ (free tier available)
+# - GoldAPI.io: https://www.goldapi.io/ (free tier available)
+METALS_API_KEY=your_metals_api_key_here
+GOLD_API_KEY=your_gold_api_key_here
 ```
 
 3. Start server:

@@ -42,6 +42,31 @@ const userSchema = new mongoose.Schema({
     zipCode: String,
     country: String
   },
+  pushSubscription: {
+    endpoint: String,
+    keys: {
+      p256dh: String,
+      auth: String
+    }
+  },
+  notificationPreferences: {
+    orderUpdates: {
+      type: Boolean,
+      default: true
+    },
+    offers: {
+      type: Boolean,
+      default: true
+    },
+    cartReminders: {
+      type: Boolean,
+      default: true
+    },
+    goldRateAlerts: {
+      type: Boolean,
+      default: false
+    }
+  },
   isActive: {
     type: Boolean,
     default: true

@@ -62,3 +62,31 @@ nav .absolute {
   z-index: 9999 !important;
 }
 
+/* Mobile bottom navigation safe area */
+.safe-area-inset-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Animation for install prompt */
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+/* Ensure content doesn't get hidden behind bottom nav on mobile */
+@media (max-width: 1023px) {
+  main {
+    padding-bottom: 4rem;
+  }
+}
+

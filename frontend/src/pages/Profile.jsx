@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
+import { formatPhoneNumber, formatPinCode } from '../utils/formHelpers'
+import NotificationSettings from '../components/NotificationSettings'
 
 const Profile = () => {
   const { user, updateProfile } = useAuth()
@@ -81,7 +83,10 @@ const Profile = () => {
               name="name"
               value={formData.name}
               onChange={handleChange}
+              autoComplete="name"
+              autoCapitalize="words"
               className="input-field"
+              placeholder="Enter your full name"
             />
           </div>
 
@@ -92,6 +97,7 @@ const Profile = () => {
               name="email"
               value={formData.email}
               disabled
+              autoComplete="email"
               className="input-field bg-gray-100"
             />
             <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
@@ -103,9 +109,18 @@ const Profile = () => {
               type="tel"
               name="phone"
               value={formData.phone}
-              onChange={handleChange}
+              onChange={(e) => {
+                const formatted = formatPhoneNumber(e.target.value)
+                handleChange({ ...e, target: { ...e.target, value: formatted } })
+              }}
+              autoComplete="tel"
+              inputMode="numeric"
+              pattern="[0-9]{10}"
+              maxLength="10"
               className="input-field"
+              placeholder="10-digit mobile number"
             />
+            <p className="text-xs text-gray-500 mt-1">Enter 10-digit mobile number</p>
           </div>
 
           <div>
@@ -118,10 +133,12 @@ const Profile = () => {
                   name="address.street"
                   value={formData.address.street}
                   onChange={handleChange}
+                  autoComplete="street-address"
                   className="input-field"
+                  placeholder="House/Flat No., Building, Street"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-2">City</label>
                   <input
@@ -129,7 +146,10 @@ const Profile = () => {
                     name="address.city"
                     value={formData.address.city}
                     onChange={handleChange}
+                    autoComplete="address-level2"
+                    autoCapitalize="words"
                     className="input-field"
+                    placeholder="City"
                   />
                 </div>
                 <div>
@@ -139,7 +159,10 @@ const Profile = () => {
                     name="address.state"
                     value={formData.address.state}
                     onChange={handleChange}
+                    autoComplete="address-level1"
+                    autoCapitalize="words"
                     className="input-field"
+                    placeholder="State"
                   />
                 </div>
               </div>
@@ -149,9 +172,18 @@ const Profile = () => {
                   type="text"
                   name="address.zipCode"
                   value={formData.address.zipCode}
-                  onChange={handleChange}
+                  onChange={(e) => {
+                    const formatted = formatPinCode(e.target.value)
+                    handleChange({ ...e, target: { ...e.target, value: formatted } })
+                  }}
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength="6"
                   className="input-field"
+                  placeholder="6-digit PIN code"
                 />
+                <p className="text-xs text-gray-500 mt-1">Enter 6-digit PIN code</p>
               </div>
             </div>
           </div>
@@ -164,6 +196,11 @@ const Profile = () => {
             {loading ? 'Updating...' : 'Update Profile'}
           </button>
         </form>
+      </div>
+
+      {/* Notification Settings */}
+      <div className="card p-8 mt-8">
+        <NotificationSettings />
       </div>
     </div>
   )

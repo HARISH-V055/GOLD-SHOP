@@ -19,10 +19,32 @@ const GoldRates = () => {
   const fetchCurrentRates = async () => {
     try {
       const res = await api.get('/gold-rate')
-      setCurrentRates(res.data.rates)
-      setRates(res.data.rates)
+      if (res.data.success && res.data.rates) {
+        setCurrentRates(res.data.rates)
+        setRates(res.data.rates)
+      } else {
+        // Fallback to default rates if response structure is different
+        const defaultRates = {
+          '22K': 6500,
+          '18K': 5317,
+          '14K': 4134,
+          '24K': 7091
+        }
+        setCurrentRates(defaultRates)
+        setRates(defaultRates)
+      }
     } catch (error) {
       console.error('Error fetching gold rates:', error)
+      // Set default rates on error
+      const defaultRates = {
+        '22K': 6500,
+        '18K': 5317,
+        '14K': 4134,
+        '24K': 7091
+      }
+      setCurrentRates(defaultRates)
+      setRates(defaultRates)
+      toast.error('Failed to load gold rates. Using default values.')
     } finally {
       setLoading(false)
     }
@@ -37,25 +59,57 @@ const GoldRates = () => {
 
   const handleUpdate = async () => {
     try {
-      await api.post('/gold-rate/update', { rates })
-      toast.success('Gold rates updated successfully')
-      fetchCurrentRates()
+      // Validate rates
+      const ratesToUpdate = {}
+      for (const [purity, value] of Object.entries(rates)) {
+        if (value && !isNaN(value) && parseFloat(value) > 0) {
+          ratesToUpdate[purity] = parseFloat(value)
+        }
+      }
+
+      if (Object.keys(ratesToUpdate).length === 0) {
+        toast.error('Please enter at least one valid rate')
+        return
+      }
+
+      const res = await api.post('/gold-rate/update', { rates: ratesToUpdate })
+      if (res.data.success) {
+        toast.success('Gold rates updated successfully')
+        fetchCurrentRates()
+      } else {
+        throw new Error(res.data.message || 'Update failed')
+      }
     } catch (error) {
-      toast.error('Failed to update gold rates')
+      console.error('Update error:', error)
+      const message = error.response?.data?.message || error.message || 'Failed to update gold rates'
+      toast.error(message)
     }
   }
 
   const handleFetchFromAPI = async () => {
     try {
       const res = await api.post('/gold-rate/fetch-api')
-      setRates(res.data.rates.reduce((acc, rate) => {
-        acc[rate.purity] = rate.ratePerGram
-        return acc
-      }, {}))
-      toast.success('Gold rates fetched from API')
-      fetchCurrentRates()
+      if (res.data.success && res.data.rates) {
+        // Convert array to object format
+        const ratesObj = {}
+        if (Array.isArray(res.data.rates)) {
+          res.data.rates.forEach(rate => {
+            ratesObj[rate.purity] = rate.ratePerGram
+          })
+        } else {
+          // If already an object
+          Object.assign(ratesObj, res.data.rates)
+        }
+        setRates(ratesObj)
+        toast.success('Gold rates fetched from API')
+        fetchCurrentRates()
+      } else {
+        throw new Error('Invalid response from API')
+      }
     } catch (error) {
-      toast.error('Failed to fetch gold rates from API')
+      console.error('Fetch API error:', error)
+      const message = error.response?.data?.message || error.message || 'Failed to fetch gold rates from API'
+      toast.error(message)
     }
   }
 
@@ -68,8 +122,7 @@ const GoldRates = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-3xl font-serif font-bold mb-8">Manage Gold Rates</h1>
+    <div>
 
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
         <h2 className="text-xl font-semibold mb-4">Current Rates (per gram)</h2>

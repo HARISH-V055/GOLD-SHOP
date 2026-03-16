@@ -114,7 +114,11 @@ export const AuthProvider = ({ children }) => {
       
       if (error.response) {
         // Server responded with error
-        message = error.response.data?.message || `Server error: ${error.response.status}`
+        if (error.response.status === 429) {
+          message = 'Too many login attempts. Please wait a few minutes and try again.'
+        } else {
+          message = error.response.data?.message || `Server error: ${error.response.status}`
+        }
       } else if (error.request) {
         // Request made but no response (backend not running or network issue)
         message = 'Cannot connect to server. Please make sure the backend server is running on port 5000.'

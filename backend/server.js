@@ -9,6 +9,7 @@ import userRoutes from './routes/userRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import goldRateRoutes from './routes/goldRateRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 dotenv.config();
 
@@ -39,12 +40,26 @@ app.use(cors({
   credentials: true
 }));
 
-// Rate limiting
+// Rate limiting - more lenient in development
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100 // limit each IP to 100 requests per windowMs
+  max: process.env.NODE_ENV === 'production' ? 100 : 1000, // 1000 requests in dev, 100 in production
+  message: {
+    error: 'Too many requests from this IP, please try again later.',
+    retryAfter: '15 minutes'
+  },
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
 });
-app.use('/api/', limiter);
+
+// Apply rate limiting to API routes (except health check)
+app.use('/api/', (req, res, next) => {
+  // Skip rate limiting for health check
+  if (req.path === '/health') {
+    return next();
+  }
+  return limiter(req, res, next);
+});
 
 // Body parser
 app.use(express.json({ limit: '10mb' }));
@@ -56,6 +71,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/gold-rate', goldRateRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -72,9 +88,15 @@ app.use((err, req, res, next) => {
 });
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/jewelry_ecommerce')
+const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/jewelry_ecommerce';
+console.log('Connecting to MongoDB:', mongoURI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in log
+
+mongoose.connect(mongoURI)
   .then(() => {
-    console.log('Connected to MongoDB');
+    const dbName = mongoose.connection.db.databaseName;
+    console.log('✅ Connected to MongoDB');
+    console.log('📊 Database name:', dbName);
+    console.log('📝 Collection: users');
     const PORT = process.env.PORT || 5000;
     const server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
